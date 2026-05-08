@@ -1,0 +1,18 @@
+import createClient from './client';
+
+const client = createClient(8000);
+
+export const getPolygons = (userId) =>
+    client.get(`/areas?user_id=${userId}`).then(r => r.data);
+
+export const getPolygon = (polygonId) =>
+    client.get(`/areas/${polygonId}`).then(r => r.data);
+
+export const createPolygon = (data) =>
+    client.post('/areas', data).then(r => r.data);
+
+export const updatePolygon = (polygonId, data) =>
+    client.put(`/areas/${polygonId}`, data).then(r => r.data);
+
+export const deletePolygon = (polygonId) =>
+    client.delete(`/areas/${polygonId}`).then(r => r.data);

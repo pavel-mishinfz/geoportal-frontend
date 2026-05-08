@@ -1,13 +1,12 @@
 import React, { useState } from "react";
-import axios from "axios";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { resetPassword } from "../api/auth";
 import "../css/Login.css";
 
 const ResetPassword = () => {
+  const navigate = useNavigate();
   const location = useLocation();
-  const searchParams = new URLSearchParams(location.search);
-
-  const token = searchParams.get('token');
+  const token = new URLSearchParams(location.search).get('token');
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -23,19 +22,12 @@ const ResetPassword = () => {
       return;
     }
 
-    const requestBody = {
-      token: token,
-      password: password
-    };
-
-    axios.post(`http://${window.location.hostname}:8003/auth/reset-password`, requestBody)
-      .then(response => {
-        console.log('Reset passwrod successful:', response.status);
-        window.location.replace('/login');
-      })
-      .catch(error => {
-        console.error('Reset passwrod  failed:', error);
-      });
+    try {
+      await resetPassword(token, password);
+      navigate('/login', { replace: true });
+    } catch (error) {
+      console.error('Ошибка при сбросе пароля:', error);
+    }
   }
 
   return (

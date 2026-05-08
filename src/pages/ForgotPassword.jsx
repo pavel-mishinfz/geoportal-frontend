@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import axios from "axios";
+import { forgotPassword } from "../api/auth";
 import "../css/Login.css";
 
 const ForgotPassword = () => {
@@ -9,24 +9,17 @@ const ForgotPassword = () => {
 
   const handleRequestResetTokenPassword = async (e) => {
     e.preventDefault();
-    const requestBody = {
-      email: email
-    };
-
-    axios.post(`http://${window.location.hostname}:8003/auth/forgot-password`, requestBody)
-      .then(response => {
-        setTextBtn('Сообщение успешно отправлено!');
-        setModify('sended-btn');
-        setTimeout(function () {
-          setTextBtn('Отправить письмо');
-          setModify('');
-        }, 3000);
-
-        console.log('Request reset token passwrod successful:', response.status);
-      })
-      .catch(error => {
-        console.error('Request reset token passwrod  failed:', error);
-      });
+    try {
+      await forgotPassword(email);
+      setTextBtn('Сообщение успешно отправлено!');
+      setModify('sended-btn');
+      setTimeout(() => {
+        setTextBtn('Отправить письмо');
+        setModify('');
+      }, 3000);
+    } catch (error) {
+      console.error('Ошибка при запросе сброса пароля:', error);
+    }
   };
 
   return (

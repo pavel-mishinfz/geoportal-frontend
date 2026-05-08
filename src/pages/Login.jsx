@@ -1,47 +1,35 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import axios from "axios";
+import { Link, useNavigate } from "react-router-dom";
+import { login } from "../api/auth";
 import "../css/Login.css";
 
 const Login = () => {
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({});
 
   const handleLogin = async (e) => {
     e.preventDefault();
-
-    const requestBody = new URLSearchParams();
-    requestBody.append('username', email);
-    requestBody.append('password', password);
-
     try {
-      const response = await axios.post(`http://${window.location.hostname}:8003/auth/jwt/login`, requestBody, {
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-      });
-
-      console.log('Login successful:', response.status);
-
-      const token = response.data.access_token;
+      const data = await login(email, password);
+      const token = data.access_token;
       const decodedToken = JSON.parse(atob(token.split('.')[1]));
 
-      sessionStorage.setItem('authToken', response.data.access_token);
+      sessionStorage.setItem('authToken', token);
       sessionStorage.setItem('userId', decodedToken.sub);
       sessionStorage.setItem('groupId', decodedToken.group_id);
 
-      window.location.replace('/');
+      navigate('/', { replace: true });
     } catch (error) {
-      const errorData = error.response.data;
+      const errorData = error.response?.data;
       const errorDetails = {};
-      if (errorData.detail === "LOGIN_BAD_CREDENTIALS") {
+      if (errorData?.detail === 'LOGIN_BAD_CREDENTIALS') {
         errorDetails['email'] = 'Неверный логин или пароль';
         errorDetails['password'] = 'Неверный логин или пароль';
       }
       setErrors(errorDetails);
     }
-
   };
 
   return (

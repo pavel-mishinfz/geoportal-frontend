@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import axios from "axios";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { register } from "../api/auth";
 import "../css/Register.css";
 
 const Register = () => {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     username: "",
     email: "",
@@ -37,27 +38,23 @@ const Register = () => {
       group_id: 2,
     };
 
-    axios.post(`http://${window.location.hostname}:8003/auth/register`, requestBody)
-      .then(response => {
-        console.log('Registration successful:', response.status);
-        
-        window.location.replace('/register-success');
-
-      })
-      .catch(error => {
-        const errorData = error.response.data;
-        if (errorData.detail === "REGISTER_USER_ALREADY_EXISTS") {
-          errorDetails['email'] = 'Пользователь с такой почтой уже существует';
-        } else if (errorData.detail.code === "REGISTER_INVALID_PASSWORD") {
-          errorDetails['password'] = errorData.detail.reason;
-        } else {
-          errorData.detail.forEach((error) => {
-            const field = error.loc[1];
-            errorDetails[field] = error.msg.split(',')[1];
-          });
-        }
-        setErrors(errorDetails);
-      });
+    try {
+      await register(requestBody);
+      navigate('/register-success', { replace: true });
+    } catch (error) {
+      const errorData = error.response?.data;
+      if (errorData?.detail === 'REGISTER_USER_ALREADY_EXISTS') {
+        errorDetails['email'] = 'Пользователь с такой почтой уже существует';
+      } else if (errorData?.detail?.code === 'REGISTER_INVALID_PASSWORD') {
+        errorDetails['password'] = errorData.detail.reason;
+      } else {
+        errorData?.detail?.forEach((err) => {
+          const field = err.loc[1];
+          errorDetails[field] = err.msg.split(',')[1];
+        });
+      }
+      setErrors(errorDetails);
+    }
   };
 
 
