@@ -1,9 +1,9 @@
 import createClient from './client';
 
-const client = createClient(8000);
+const client = createClient(process.env.REACT_APP_SERVER_PORT);
 
 export const getPolygons = (userId) =>
-    client.get(`/areas?user_id=${userId}`).then(r => r.data);
+    client.get(`/areas`).then(r => r.data);
 
 export const getPolygon = (polygonId) =>
     client.get(`/areas/${polygonId}`).then(r => r.data);

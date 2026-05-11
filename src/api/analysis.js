@@ -1,9 +1,9 @@
 import createClient from './client';
 
-const client = createClient(8002);
+const client = createClient(process.env.REACT_APP_SERVER_PORT);
 
 export const getAnalysis = (polygonId) =>
-    client.get(`/analysis?polygon_id=${polygonId}`).then(r => r.data);
+    client.get(`/analysis?area_id=${polygonId}`).then(r => r.data);
 
 export const runAnalysis = (data) =>
     client.post('/analysis', data).then(r => r.data);

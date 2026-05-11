@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { getPolygons, createPolygon, updatePolygon, deletePolygon as deletePolygonApi } from '../api/areas';
+import { getPolygons, getPolygon, createPolygon, updatePolygon, deletePolygon as deletePolygonApi } from '../api/areas';
 import { deleteImages } from '../api/images';
 import { deleteAnalysis } from '../api/analysis';
 
@@ -52,13 +52,13 @@ const usePolygons = (userId) => {
 
     const savePolygon = async (coordinates, polygonId = null) => {
         if (coordinates.length < 3) {
-            alert('Полигон должен содержать как минимум 3 точки.');
+            console.log('Полигон должен содержать как минимум 3 точки.');
             return;
         }
         try {
             const body = {
                 user_id: userId,
-                name: polygonName || `Polygon ${new Date().toLocaleDateString()}`,
+                name: polygonName,
                 geometry: {
                     type: 'Polygon',
                     coordinates: [[...coordinates, coordinates[0]]],
@@ -83,16 +83,19 @@ const usePolygons = (userId) => {
         }
     };
 
-    const selectPolygon = (polygonId) => {
-        const polygon = polygons.find(p => p.id === polygonId);
-        if (!polygon) return;
-        const coords = polygon.geometry.coordinates[0].slice(0, -1);
-        setSelectedPolygonCoords(coords);
-        setSelectedPolygonId(polygonId);
-        setPolygonCoordinates([]);
-        setIsAddingPolygon(false);
-        setIsEditing(false);
-        setPolygonName(polygon.name);
+    const selectPolygon = async (polygonId) => {
+        try {
+            const polygon = await getPolygon(polygonId);
+            const coords = polygon.geometry.coordinates[0].slice(0, -1);
+            setSelectedPolygonCoords(coords);
+            setSelectedPolygonId(polygonId);
+            setPolygonCoordinates([]);
+            setIsAddingPolygon(false);
+            setIsEditing(false);
+            setPolygonName(polygon.name);
+        } catch (error) {
+            console.error('Ошибка при загрузке полигона:', error);
+        }
     };
 
     const clearSelection = () => {
@@ -123,10 +126,10 @@ const usePolygons = (userId) => {
 
     const removePolygon = async (polygonId) => {
         await deletePolygonApi(polygonId);
-        await Promise.allSettled([
-            deleteImages(polygonId),
-            deleteAnalysis(polygonId),
-        ]);
+        // await Promise.allSettled([
+        //     deleteImages(polygonId),
+        //     deleteAnalysis(polygonId),
+        // ]);
         clearSelection();
         await refresh();
     };

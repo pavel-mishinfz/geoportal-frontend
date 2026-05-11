@@ -27,28 +27,21 @@ npm test -- --testPathPattern=<pattern>  # Run a single test file
 
 **Routing** (`App.jsx`): `/` → `Main` (auth-protected), plus auth pages at `/login`, `/register`, `/register-success`, `/forgot-password`, `/reset-password?token=X`.
 
-## Multi-Service Backend
+## Backend
 
-The app talks to four backend services, all on `window.location.hostname`:
-
-| Port | Service |
-|------|---------|
-| 8000 | Areas/Polygons CRUD |
-| 8001 | Satellite images |
-| 8002 | Detection/AI analysis |
-| 8003 | Auth (FastAPI Users + JWT) |
+The app talks to a single monolithic backend on `window.location.hostname`. The port is configured via `REACT_APP_API_PORT` in `.env`.
 
 All authenticated requests pass `Authorization: Bearer <token>` header. The token is stored in `sessionStorage` and retrieved with `sessionStorage.getItem('authToken')`.
 
 Environment variables (`.env`):
 - `REACT_APP_YMAP_API_KEY` — Yandex Maps API key
-- `REACT_APP_HOSTNAME` — fallback hostname (currently unused in favour of `window.location.hostname`)
+- `REACT_APP_API_PORT` — backend port (e.g. `8899`)
 
 ## Authentication Flow
 
-1. Login POSTs to `8003/auth/jwt/login` (form-encoded), receives JWT, manually decodes payload via `atob` to extract `sub` (userId) and `group_id`, stores in `sessionStorage`.
-2. `Main.jsx` calls `8003/users/me` on mount to verify the token; redirects to `/login` on 401.
-3. Logout POSTs to `8003/auth/jwt/logout` then clears `sessionStorage`.
+1. Login POSTs to `/auth/jwt/login` (form-encoded), receives JWT, manually decodes payload via `atob` to extract `sub` (userId) and `group_id`, stores in `sessionStorage`.
+2. `Main.jsx` calls `/users/me` on mount to verify the token; redirects to `/login` on 401.
+3. Logout POSTs to `/auth/jwt/logout` then clears `sessionStorage`.
 
 ## State Management in Main.jsx
 
@@ -59,7 +52,7 @@ All application state lives in `Main.jsx` (~24 `useState` hooks) and is passed d
 
 ## Key Behavioural Notes
 
-- **Cascade delete**: Deleting a polygon also calls DELETE on images (8001) and analysis (8002) for that polygon before deleting the polygon itself (8000).
+- **Cascade delete**: Deleting a polygon also calls DELETE on images and analysis for that polygon before deleting the polygon itself.
 - **Map defaults**: Centered on `[54.187433, 45.183938]` (Mordovia, Russia), zoom 9.
 - **Polygon drawing**: Clicking the map appends vertices to `polygonCoordinates`; saving requires ≥ 3 points.
 - **UI language**: Russian (hardcoded, no i18n).

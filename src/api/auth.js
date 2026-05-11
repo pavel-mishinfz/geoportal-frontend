@@ -1,6 +1,6 @@
 import createClient from './client';
 
-const client = createClient(8003);
+const client = createClient(process.env.REACT_APP_SERVER_PORT);
 
 export const login = (email, password) => {
     const body = new URLSearchParams();

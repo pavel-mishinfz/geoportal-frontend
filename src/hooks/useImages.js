@@ -21,11 +21,9 @@ const useImages = () => {
     const loadPreview = async (polygonId, coords, startDate, endDate) => {
         try {
             const data = await previewImagesApi({
-                id: polygonId,
-                geometry_geojson: { type: 'Polygon', coordinates: [coords] },
+                area_id: polygonId,
                 date_start: startDate,
                 date_end: endDate,
-                resolution: 10,
             });
             setPreview(data);
             return data;

@@ -19,14 +19,17 @@ const Login = () => {
       sessionStorage.setItem('authToken', token);
       sessionStorage.setItem('userId', decodedToken.sub);
       sessionStorage.setItem('groupId', decodedToken.group_id);
-
-      navigate('/', { replace: true });
+      
+      window.location.replace('/')
+      // navigate('/', { replace: true });
     } catch (error) {
       const errorData = error.response?.data;
       const errorDetails = {};
       if (errorData?.detail === 'LOGIN_BAD_CREDENTIALS') {
         errorDetails['email'] = 'Неверный логин или пароль';
         errorDetails['password'] = 'Неверный логин или пароль';
+      } else if (errorData?.detail === 'LOGIN_USER_NOT_VERIFIED') {
+        errorDetails['verify'] = 'Необходимо подтвердить учетную запись';
       }
       setErrors(errorDetails);
     }
@@ -48,9 +51,7 @@ const Login = () => {
               onChange={(e) => setEmail(e.target.value)}
               required
             />
-            {errors && (
-              <p style={{color: 'red'}}>{errors['email']}</p>
-            )}
+            
           </div>
 
           <div className="form-group">
@@ -63,13 +64,23 @@ const Login = () => {
               onChange={(e) => setPassword(e.target.value)}
               required
             />
-            {errors && (
-              <p style={{color: 'red'}}>{errors['password']}</p>
-            )}
+            
             <div className="forgot-password">
               <Link to="/forgot-password">Забыли пароль?</Link>
             </div>
           </div>
+
+          {errors && errors['password'] && (
+              <div className="form-group">
+                <p style={{color: 'red'}}>{errors['password']}</p>
+              </div>
+          )}
+
+          {errors && errors['verify'] && (
+              <div className="form-group">
+                <p style={{color: 'red'}}>{errors['verify']}</p>
+              </div>
+          )}
 
           <button type="submit" className="login-button" onClick={handleLogin}>
             Войти
