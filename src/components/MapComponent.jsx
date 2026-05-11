@@ -11,9 +11,7 @@ const vertexIcon = divIcon({
     iconAnchor: [10, 10],
 });
 
-const MapClickHandler = ({ onMapClick }) => {
-    const timerRef = useRef(null);
-
+const MapClickHandler = ({ onMapClick, timerRef }) => {
     useMapEvents({
         click: (e) => {
             clearTimeout(timerRef.current);
@@ -40,6 +38,8 @@ const MapComponent = ({
     detections,
     imageOverlays,
 }) => {
+    const clickTimerRef = useRef(null);
+
     return (
         <div style={{ position: 'relative' }}>
             <MapContainer
@@ -63,7 +63,7 @@ const MapComponent = ({
                     </LayersControl.BaseLayer>
                 </LayersControl>
 
-                <MapClickHandler onMapClick={handleMapClick} />
+                <MapClickHandler onMapClick={handleMapClick} timerRef={clickTimerRef} />
 
                 {imageOverlays && imageOverlays.map(overlay => (
                     <ImageOverlay
@@ -90,6 +90,9 @@ const MapComponent = ({
                                 icon={vertexIcon}
                                 draggable={isAddingPolygon || isEditing}
                                 eventHandlers={{
+                                    click: (e) => {
+                                        e.originalEvent.stopPropagation();
+                                    },
                                     drag: (e) => handlePlacemarkDrag(index, [e.latlng.lat, e.latlng.lng]),
                                     dragend: (e) => {
                                         const ll = e.target.getLatLng();
@@ -97,6 +100,7 @@ const MapComponent = ({
                                     },
                                     dblclick: (e) => {
                                         e.originalEvent.stopPropagation();
+                                        clearTimeout(clickTimerRef.current);
                                         handlePlacemarkDblClick(index);
                                     },
                                 }}
