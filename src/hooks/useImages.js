@@ -1,32 +1,43 @@
 import { useState } from 'react';
-import { getImages, previewImages as previewImagesApi, saveImages as saveImagesApi, getImageUrl } from '../api/images';
+import { getImages, previewImages as previewImagesApi, saveImages as saveImagesApi, fetchImageBlob } from '../api/images';
 
 const useImages = () => {
     const [imagesCache, setImagesCache] = useState({});
-    const [savedImages, setSavedImages] = useState({});
     const [preview, setPreview] = useState(null);
+
+    const toOverlay = async (item) => {
+        const imageId = item.image_id ?? item.id;
+        const blobUrl = await fetchImageBlob(`/images/${imageId}/png`);
+        return {
+            image_id: imageId,
+            blob_url: blobUrl,
+            bounds: item.bounds,
+        };
+    };
 
     const fetchImages = async (polygonId) => {
         if (imagesCache[polygonId]) return imagesCache[polygonId];
         try {
             const data = await getImages(polygonId);
-            const urlList = data.map(item => item.url);
-            setImagesCache(prev => ({ ...prev, [polygonId]: urlList }));
-            return urlList;
+            let items = []
+            items = await Promise.all(data.map(toOverlay));
+            setImagesCache(prev => ({ ...prev, [polygonId]: items }));
+            return items;
         } catch (error) {
             console.error('Ошибка при загрузке снимков:', error);
         }
     };
 
-    const loadPreview = async (polygonId, coords, startDate, endDate) => {
+    const loadPreview = async (polygonId, startDate, endDate) => {
         try {
             const data = await previewImagesApi({
                 area_id: polygonId,
                 date_start: startDate,
                 date_end: endDate,
             });
-            setPreview(data);
-            return data;
+            const overlay = await Promise.all(data.map(toOverlay));
+            setPreview(overlay);
+            return overlay;
         } catch (error) {
             console.error('Ошибка при загрузке предпросмотра:', error);
         }
@@ -35,8 +46,8 @@ const useImages = () => {
     const savePreview = async (polygonId) => {
         try {
             const data = await saveImagesApi(polygonId);
-            const urlList = data.map(item => item.url);
-            setImagesCache(prev => ({ ...prev, [polygonId]: urlList }));
+            const items = await Promise.all(data.map(toOverlay));
+            setImagesCache(prev => ({ ...prev, [polygonId]: items }));
             setPreview(null);
         } catch (error) {
             console.error('Ошибка при сохранении снимков:', error);
@@ -44,34 +55,17 @@ const useImages = () => {
         }
     };
 
-    const fetchSavedImages = async (polygonId) => {
-        if (savedImages[polygonId]) return savedImages[polygonId];
-        try {
-            const data = await getImages(polygonId);
-            const items = data.map(item => ({
-                image_id: item.id,
-                preview: getImageUrl(item.url),
-            }));
-            setSavedImages(prev => ({ ...prev, [polygonId]: items }));
-            return items;
-        } catch (error) {
-            console.error('Ошибка при получении снимков:', error);
-        }
-    };
-
     const invalidate = (polygonId) => {
         setImagesCache(prev => { const n = { ...prev }; delete n[polygonId]; return n; });
-        setSavedImages(prev => { const n = { ...prev }; delete n[polygonId]; return n; });
+        setPreview(null);
     };
 
     return {
         imagesCache,
-        savedImages,
         preview,
         fetchImages,
         loadPreview,
         savePreview,
-        fetchSavedImages,
         invalidate,
     };
 };

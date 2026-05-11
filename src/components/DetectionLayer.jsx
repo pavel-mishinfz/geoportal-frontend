@@ -1,54 +1,32 @@
 import React from 'react';
-import { Polygon } from '@pbe/react-yandex-maps';
+import { Polygon, Popup } from 'react-leaflet';
 
 const DetectionLayer = ({ detections }) => {
-  const getPolygonStyle = (objectTypeId) => {
-    const colors = {
-      1: '#FF0000'
+    const getColor = (objectTypeId) => {
+        const colors = { 1: '#FF0000' };
+        return colors[objectTypeId] || '#808080';
     };
-    return {
-      fillColor: colors[objectTypeId] || '#808080',
-      strokeColor: colors[objectTypeId] || '#808080',
-      opacity: 0.5,
-      strokeWidth: 2,
-      interactivityModel: 'default#geoObject',
-    };
-  };
 
-  const getBalloonContent = (detection) => {
-    return `
-      <div style="padding: 10px; font-family: Arial, sans-serif; font-size: 14px;">
-        <strong>${detection.object_type.name || 'Неизвестный объект'}</strong><br>
-        Уверенность: ${detection.score ? detection.score.toFixed(2) : 'N/A'}<br>
-        ID: ${detection.id || 'N/A'}
-      </div>
-    `;
-  };
-
-  return (
-    <>
-      {detections.map((detection, index) => {
-        const coordinates = detection.geometry.coordinates[0].map(([lon, lat]) => [lat, lon]);
-
-        return (
-          <Polygon
-            key={index}
-            geometry={[coordinates]}
-            options={getPolygonStyle(detection.object_type.id)}
-            properties={{
-              // hintContent: detection.object_type.name || 'Неизвестный объект',
-              balloonContent: getBalloonContent(detection),
-            }}
-            modules={['geoObject.addon.balloon', 'geoObject.addon.hint']}
-            onClick={(e) => {
-              const polygon = e.get('target');
-              polygon.balloon.open();
-            }}
-          />
-        );
-      })}
-    </>
-  );
+    return (
+        <>
+            {detections.map((detection, index) => {
+                const positions = detection.geometry.coordinates[0].map(([lon, lat]) => [lat, lon]);
+                const color = getColor(detection.object_type.id);
+                return (
+                    <Polygon
+                        key={index}
+                        positions={positions}
+                        pathOptions={{ color, fillColor: color, fillOpacity: 0.5, weight: 2 }}
+                    >
+                        <Popup>
+                            <strong>{detection.object_type.name || 'Неизвестный объект'}</strong><br />
+                            Уверенность: {detection.score ? detection.score.toFixed(2) : 'N/A'}<br />
+                        </Popup>
+                    </Polygon>
+                );
+            })}
+        </>
+    );
 };
 
 export default DetectionLayer;

@@ -10,6 +10,7 @@ const Sidebar = ({
     closeSidebar,
     polygonName,
     polygonImagesCache,
+    preview,
     setPolygonName,
     polygons,
     selectedPolygonId,
@@ -23,6 +24,7 @@ const Sidebar = ({
     handleDeletePolygon,
     handleAnalysis,
     handlePreview,
+    handleSavePreviewImages,
     handleShowSavedImages,
     handleShowAnalysisResult,
     handleLogout,
@@ -75,6 +77,7 @@ const Sidebar = ({
                         isEditing={isEditing}
                         polygonName={polygonName}
                         polygonImagesCache={polygonImagesCache}
+                        preview={preview}
                         setPolygonName={setPolygonName}
                         detectionResultsCache={detectionResultsCache}
                         handlePolygonSelect={handlePolygonSelect}
@@ -84,6 +87,7 @@ const Sidebar = ({
                         handleDeletePolygon={handleDeletePolygon}
                         handleAnalysis={handleAnalysis}
                         handlePreview={handlePreview}
+                        handleSavePreviewImages={handleSavePreviewImages}
                         handleShowSavedImages={handleShowSavedImages}
                         handleShowAnalysisResult={handleShowAnalysisResult}
                     />

@@ -7,6 +7,7 @@ const PolygonItem = ({
     isEditing,
     polygonName,
     polygonImagesCache,
+    preview,
     setPolygonName,
     detectionResultsCache,
     handlePolygonSelect,
@@ -16,6 +17,7 @@ const PolygonItem = ({
     handleDeletePolygon,
     handleAnalysis,
     handlePreview,
+    handleSavePreviewImages,
     handleShowSavedImages,
     handleShowAnalysisResult
 }) => {
@@ -206,6 +208,18 @@ const PolygonItem = ({
                                     'Предпросмотр снимков'
                                 )}
                             </button>
+                            {preview && (
+                                <button
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleSavePreviewImages();
+                                    }}
+                                    className='preview-btn'
+                                    style={{ marginTop: '8px' }}
+                                >
+                                    Сохранить снимки
+                                </button>
+                            )}
                         </div>
                     )}
 

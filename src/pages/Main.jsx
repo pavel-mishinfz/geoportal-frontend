@@ -16,15 +16,16 @@ const Main = () => {
 
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-    const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
-    const [isShowImagesModalOpen, setIsShowImagesModalOpen] = useState(false);
+    const [imageOverlays, setImageOverlays] = useState([]);
 
     const handlePolygonSelect = async (polygonId) => {
         if (polygons.selectedPolygonId === polygonId) {
             polygons.clearSelection();
             analysis.clearDetections();
+            setImageOverlays([]);
             return;
         }
+        setImageOverlays([]);
         await Promise.all([
             images.fetchImages(polygonId),
             analysis.fetchResults(polygonId),
@@ -43,6 +44,7 @@ const Main = () => {
             analysis.invalidate(polygons.selectedPolygonId);
             analysis.clearDetections();
             images.invalidate(polygons.selectedPolygonId);
+            setImageOverlays([]);
         } catch (error) {
             console.error('Ошибка при удалении полигона:', error);
         }
@@ -52,33 +54,27 @@ const Main = () => {
     const handlePreview = async (startDate, endDate) => {
         const data = await images.loadPreview(
             polygons.selectedPolygonId,
-            polygons.selectedPolygonCoords,
             startDate,
             endDate,
         );
-        if (data) setIsPreviewModalOpen(true);
+        if (data) setImageOverlays(data);
     };
 
     const handleSavePreviewImages = async () => {
         await images.savePreview(polygons.selectedPolygonId);
-        setIsPreviewModalOpen(false);
+        setImageOverlays([]);
     };
 
-    const handleShowSavedImages = async () => {
-        await images.fetchSavedImages(polygons.selectedPolygonId);
-        setIsShowImagesModalOpen(true);
-    };
-
-    const closeModal = () => {
-        setIsDeleteModalOpen(false);
-        setIsPreviewModalOpen(false);
-        setIsShowImagesModalOpen(false);
+    const handleShowSavedImages = () => {
+        const overlays = images.imagesCache[polygons.selectedPolygonId] || [];
+        setImageOverlays(overlays);
     };
 
     const closeSidebar = () => {
         setIsSidebarOpen(false);
         polygons.clearSelection();
         analysis.clearDetections();
+        setImageOverlays([]);
     };
 
     return (
@@ -89,11 +85,11 @@ const Main = () => {
                 isAddingPolygon={polygons.isAddingPolygon}
                 isEditing={polygons.isEditing}
                 handleMapClick={polygons.handleMapClick}
-                handleMapDblClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
                 handlePlacemarkDrag={polygons.handlePlacemarkDrag}
                 handlePlacemarkDblClick={polygons.handlePlacemarkDblClick}
                 setIsSidebarOpen={setIsSidebarOpen}
                 detections={analysis.detections}
+                imageOverlays={imageOverlays}
             />
             <Sidebar
                 username={currentUser.username}
@@ -104,6 +100,7 @@ const Main = () => {
                 closeSidebar={closeSidebar}
                 polygonName={polygons.polygonName}
                 polygonImagesCache={images.imagesCache}
+                preview={images.preview}
                 setPolygonName={polygons.setPolygonName}
                 polygons={polygons.polygons}
                 selectedPolygonId={polygons.selectedPolygonId}
@@ -117,6 +114,7 @@ const Main = () => {
                 handleDeletePolygon={() => setIsDeleteModalOpen(true)}
                 handleAnalysis={() => analysis.runAnalysis(polygons.selectedPolygonId)}
                 handlePreview={handlePreview}
+                handleSavePreviewImages={handleSavePreviewImages}
                 handleShowSavedImages={handleShowSavedImages}
                 handleShowAnalysisResult={() => analysis.showResults(polygons.selectedPolygonId)}
                 handleLogout={handleLogout}
@@ -124,25 +122,9 @@ const Main = () => {
             />
 
             <Modal
-                title="Сохраненные снимки"
-                isOpen={isShowImagesModalOpen}
-                onClose={closeModal}
-                onCloseTxt="Закрыть"
-                onConfirm={null}
-                images={images.savedImages[polygons.selectedPolygonId]}
-            />
-            <Modal
-                title="Предпросмотр снимков"
-                isOpen={isPreviewModalOpen}
-                onClose={closeModal}
-                onConfirm={handleSavePreviewImages}
-                onConfirmTxt="Сохранить снимки"
-                images={images.preview}
-            />
-            <Modal
                 title="Подтвердить удаление"
                 isOpen={isDeleteModalOpen}
-                onClose={closeModal}
+                onClose={() => setIsDeleteModalOpen(false)}
                 onConfirm={handleDeletePolygon}
                 message={`Вы уверены, что хотите удалить полигон ${polygons.polygonName}?`}
             />

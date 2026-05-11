@@ -19,11 +19,8 @@ const useAnalysis = () => {
 
     const runAnalysis = async (polygonId) => {
         try {
-            const imagesData = await getImages(polygonId);
             const result = await runAnalysisApi({
-                polygon_id: polygonId,
-                images_ids: imagesData.map(item => item.id),
-                images_paths: imagesData.map(item => item.url),
+                area_id: polygonId
             });
             setResultsCache(prev => ({ ...prev, [polygonId]: result }));
         } catch (error) {

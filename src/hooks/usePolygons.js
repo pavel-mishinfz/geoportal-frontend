@@ -26,9 +26,9 @@ const usePolygons = (userId) => {
         refresh();
     }, [refresh]);
 
-    const handleMapClick = (e) => {
+    const handleMapClick = (coords) => {
         if (!isAddingPolygon && !isEditing) return;
-        setPolygonCoordinates(prev => [...prev, e.get('coords')]);
+        setPolygonCoordinates(prev => [...prev, coords]);
     };
 
     const handlePlacemarkDrag = (index, newCoords) => {

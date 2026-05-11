@@ -1,7 +1,32 @@
-
-import React from 'react';
-import { YMaps, Map, TypeSelector, Polygon, Placemark, Button } from '@pbe/react-yandex-maps';
+import React, { useRef } from 'react';
+import { MapContainer, TileLayer, Polygon, Marker, ImageOverlay, LayersControl, useMapEvents } from 'react-leaflet';
+import { divIcon } from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import DetectionLayer from './DetectionLayer';
+
+const vertexIcon = divIcon({
+    className: '',
+    html: '<div style="width:20px;height:20px;border-radius:50%;background:#666666;border:2px solid #fff;cursor:pointer;"></div>',
+    iconSize: [20, 20],
+    iconAnchor: [10, 10],
+});
+
+const MapClickHandler = ({ onMapClick }) => {
+    const timerRef = useRef(null);
+
+    useMapEvents({
+        click: (e) => {
+            clearTimeout(timerRef.current);
+            timerRef.current = setTimeout(() => {
+                onMapClick([e.latlng.lat, e.latlng.lng]);
+            }, 200);
+        },
+        dblclick: () => {
+            clearTimeout(timerRef.current);
+        },
+    });
+    return null;
+};
 
 const MapComponent = ({
     polygonCoordinates,
@@ -9,44 +34,71 @@ const MapComponent = ({
     isAddingPolygon,
     isEditing,
     handleMapClick,
-    handleMapDblClick,
     handlePlacemarkDrag,
     handlePlacemarkDblClick,
     setIsSidebarOpen,
-    detections
+    detections,
+    imageOverlays,
 }) => {
     return (
-        <YMaps query={{ apikey: process.env.REACT_APP_YMAP_API_KEY }}>
-            <Map
-                width={'100vw'}
-                height={'100vh'}
-                defaultState={{ center: [54.187433, 45.183938], zoom: 9, controls: [] }}
-                options={{ behaviors: ['drag', 'scrollZoom'] }}
-                onClick={handleMapClick}
-                onDblClick={handleMapDblClick}
+        <div style={{ position: 'relative' }}>
+            <MapContainer
+                center={[54.187433, 45.183938]}
+                zoom={9}
+                style={{ width: '100vw', height: '100vh' }}
+                doubleClickZoom={false}
             >
-                <TypeSelector options={{ float: 'right' }} />
+                <LayersControl position="topright">
+                    <LayersControl.BaseLayer name="Карта">
+                        <TileLayer
+                            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                        />
+                    </LayersControl.BaseLayer>
+                    <LayersControl.BaseLayer checked name="Спутник">
+                        <TileLayer
+                            url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+                            attribution="Esri"
+                        />
+                    </LayersControl.BaseLayer>
+                </LayersControl>
+
+                <MapClickHandler onMapClick={handleMapClick} />
+
+                {imageOverlays && imageOverlays.map(overlay => (
+                    <ImageOverlay
+                        key={overlay.image_id}
+                        url={overlay.blob_url}
+                        bounds={[
+                            [overlay.bounds.min_lat, overlay.bounds.min_lon],
+                            [overlay.bounds.max_lat, overlay.bounds.max_lon],
+                        ]}
+                        opacity={0.85}
+                    />
+                ))}
 
                 {polygonCoordinates && polygonCoordinates.length > 0 && (
                     <>
                         <Polygon
-                            geometry={[polygonCoordinates]}
-                            options={{ fillColor: '#666666', strokeColor: '#000000', opacity: 0.5, strokeWidth: 3 }}
+                            positions={polygonCoordinates}
+                            pathOptions={{ color: '#000000', fillColor: '#666666', fillOpacity: 0.5, weight: 3 }}
                         />
                         {polygonCoordinates.map((coords, index) => (
-                            <Placemark
+                            <Marker
                                 key={index}
-                                geometry={coords}
-                                options={{
-                                    draggable: isAddingPolygon || isEditing,
-                                    preset: 'islands#circleIcon',
-                                    iconColor: '#000000',
-                                }}
-                                onDrag={(e) => handlePlacemarkDrag(index, e.get('target').geometry.getCoordinates())}
-                                onDragEnd={(e) => handlePlacemarkDrag(index, e.get('target').geometry.getCoordinates())}
-                                onDblClick={(e) => {
-                                    e.stopPropagation();
-                                    handlePlacemarkDblClick(index);
+                                position={coords}
+                                icon={vertexIcon}
+                                draggable={isAddingPolygon || isEditing}
+                                eventHandlers={{
+                                    drag: (e) => handlePlacemarkDrag(index, [e.latlng.lat, e.latlng.lng]),
+                                    dragend: (e) => {
+                                        const ll = e.target.getLatLng();
+                                        handlePlacemarkDrag(index, [ll.lat, ll.lng]);
+                                    },
+                                    dblclick: (e) => {
+                                        e.originalEvent.stopPropagation();
+                                        handlePlacemarkDblClick(index);
+                                    },
                                 }}
                             />
                         ))}
@@ -56,28 +108,27 @@ const MapComponent = ({
                 {selectedPolygonCoords && selectedPolygonCoords.length > 0 && (
                     <>
                         <Polygon
-                            geometry={[selectedPolygonCoords]}
-                            options={{ fillColor: '#666666', strokeColor: '#000000', opacity: 0.5, strokeWidth: 3 }}
+                            positions={selectedPolygonCoords}
+                            pathOptions={{ color: '#000000', fillColor: '#666666', fillOpacity: 0.5, weight: 3 }}
                         />
                         {selectedPolygonCoords.map((coords, index) => (
-                            <Placemark
+                            <Marker
                                 key={`selected-${index}`}
-                                geometry={coords}
-                                options={{ draggable: false, preset: 'islands#circleIcon', iconColor: '#000000' }}
+                                position={coords}
+                                icon={vertexIcon}
+                                draggable={false}
                             />
                         ))}
                     </>
                 )}
 
-                <DetectionLayer detections={detections}/>
+                <DetectionLayer detections={detections} />
+            </MapContainer>
 
-                <Button
-                    data={{ content: 'Мои полигоны' }}
-                    options={{ maxWidth: 200, position: { top: '10px', left: '10px' } }}
-                    onClick={() => setIsSidebarOpen(true)}
-                />
-            </Map>
-        </YMaps>
+            <button className="sidebar-toggle-btn" onClick={() => setIsSidebarOpen(true)}>
+                Мои полигоны
+            </button>
+        </div>
     );
 };
 
