@@ -79,6 +79,7 @@ const Main = () => {
     const handleDeleteResults = async () => {
         const polygonId = polygons.selectedPolygonId;
         try {
+            await analysis.deleteResults(polygonId);
             await images.deleteImages(polygonId);
             analysis.clearDetections();
             setImageOverlays([]);
@@ -91,10 +92,20 @@ const Main = () => {
         const polygonId = polygons.selectedPolygonId;
         try {
             await images.deleteImages(polygonId);
+            analysis.invalidate(polygonId);
             setImageOverlays([]);
         } catch (error) {
             console.error('Ошибка при удалении снимков:', error);
         }
+    };
+
+    const handleHideSavedImages = () => {
+        setImageOverlays([]);
+    };
+
+    const handleHideAnalysisResult = () => {
+        analysis.clearDetections();
+        setImageOverlays([]);
     };
 
     const handleCancelPreview = () => {
@@ -137,6 +148,7 @@ const Main = () => {
                 polygons={polygons.polygons}
                 selectedPolygonId={polygons.selectedPolygonId}
                 detectionResultsCache={analysis.resultsCache}
+                analysisRunIds={analysis.analysisRunIds}
                 handleAddPolygon={polygons.startAdd}
                 handleSavePolygon={handleSavePolygon}
                 handlePolygonSelect={handlePolygonSelect}
@@ -151,6 +163,8 @@ const Main = () => {
                 handleShowAnalysisResult={handleShowAnalysisResult}
                 handleDeleteResults={handleDeleteResults}
                 handleDeleteImages={handleDeleteImages}
+                handleHideSavedImages={handleHideSavedImages}
+                handleHideAnalysisResult={handleHideAnalysisResult}
                 handleCancelPreview={handleCancelPreview}
                 handleLogout={handleLogout}
                 polygonCoordinates={polygons.polygonCoordinates}

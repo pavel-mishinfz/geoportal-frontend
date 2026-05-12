@@ -264,10 +264,18 @@
 }
 
 .analysis-btn {
-    background-color: #cc0000;
+    border-color: #5586f0;
 }
 
 .analysis-btn:hover:not(:disabled) {
+    background-color: #143f9c;
+}
+
+.delete-btn {
+    background-color: #cc0000;
+}
+
+.delete-btn:hover:not(:disabled) {
     background-color: #aa0000;
 }
 
@@ -291,6 +299,17 @@
     color: #999;
     cursor: not-allowed;
     border-color: #ddd;
+}
+
+.no-results-badge {
+    width: 200px;
+    padding: 10px;
+    border-radius: 4px;
+    font-size: 14px;
+    text-align: center;
+    background-color: #f0f0f0;
+    color: #666;
+    border: 1px solid #ddd;
 }
 
 .logout > p:hover {

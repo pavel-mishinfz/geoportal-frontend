@@ -10,6 +10,7 @@ const PolygonItem = ({
     preview,
     setPolygonName,
     detectionResultsCache,
+    analysisRunIds,
     handlePolygonSelect,
     handleEditPolygon,
     handleSaveEdit,
@@ -22,6 +23,8 @@ const PolygonItem = ({
     handleShowAnalysisResult,
     handleDeleteResults,
     handleDeleteImages,
+    handleHideSavedImages,
+    handleHideAnalysisResult,
     handleCancelPreview,
 }) => {
     const today = new Date();
@@ -34,6 +37,8 @@ const PolygonItem = ({
     const [endDate, setEndDate] = useState(formatDate(today));
     const [isLoading, setIsLoading] = useState(true);
     const [isActionLoading, setIsActionLoading] = useState(false);
+    const [imagesVisible, setImagesVisible] = useState(false);
+    const [resultsVisible, setResultsVisible] = useState(false);
 
     useEffect(() => {
         if (polygonImagesCache[polygon.id] !== undefined) {
@@ -43,11 +48,43 @@ const PolygonItem = ({
         }
     }, [polygonImagesCache, polygon.id]);
 
+    useEffect(() => {
+        if (!isSelected) {
+            setImagesVisible(false);
+            setResultsVisible(false);
+        }
+    }, [isSelected]);
+
     const hasDetectionResults = detectionResultsCache[polygon.id]?.length > 0;
     const hasSavedImages = polygonImagesCache[polygon.id]?.length > 0;
+    const analysisRanEmpty = hasSavedImages
+        && analysisRunIds[polygon.id]
+        && !hasDetectionResults;
     const datesDisabled = hasDetectionResults || hasSavedImages;
     const showEditButton = !hasDetectionResults && !hasSavedImages;
-    console.log(detectionResultsCache[polygon.id]?.length)
+
+    const toggleImages = (e) => {
+        e.stopPropagation();
+        if (imagesVisible) {
+            handleHideSavedImages();
+            setImagesVisible(false);
+        } else {
+            handleShowSavedImages();
+            setImagesVisible(true);
+        }
+    };
+
+    const toggleResults = (e) => {
+        e.stopPropagation();
+        if (resultsVisible) {
+            handleHideAnalysisResult();
+            setResultsVisible(false);
+        } else {
+            handleShowAnalysisResult();
+            setResultsVisible(true);
+        }
+    };
+
     return (
         <>
             <div
@@ -156,21 +193,18 @@ const PolygonItem = ({
                     ) : hasDetectionResults ? (
                         <div className="polygon-footer__actions">
                             <button
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleShowAnalysisResult();
-                                }}
+                                onClick={toggleResults}
                                 className="preview-btn"
                                 disabled={isActionLoading}
                             >
-                                Показать результаты
+                                {resultsVisible ? 'Скрыть результаты' : 'Показать результаты'}
                             </button>
                             <button
                                 onClick={async (e) => {
                                     e.stopPropagation();
                                     setIsActionLoading(true);
                                     await handleDeleteResults();
-                                    detectionResultsCache[polygon.id] = []
+                                    setResultsVisible(false);
                                     setIsActionLoading(false);
                                 }}
                                 className="analysis-btn"
@@ -182,25 +216,37 @@ const PolygonItem = ({
                     ) : hasSavedImages ? (
                         <div className="polygon-footer__actions">
                             <button
-                                onClick={async (e) => {
-                                    e.stopPropagation();
-                                    setIsActionLoading(true);
-                                    await handleAnalysis();
-                                    setIsActionLoading(false);
-                                }}
+                                onClick={toggleImages}
                                 className="preview-btn"
                                 disabled={isActionLoading}
                             >
-                                {isActionLoading ? <Loader /> : 'Проанализировать снимки'}
+                                {imagesVisible ? 'Скрыть снимки' : 'Показать снимки'}
                             </button>
+                            {analysisRanEmpty ? (
+                                <div className="no-results-badge">Нет результатов</div>
+                            ) : (
+                                <button
+                                    onClick={async (e) => {
+                                        e.stopPropagation();
+                                        setIsActionLoading(true);
+                                        await handleAnalysis();
+                                        setIsActionLoading(false);
+                                    }}
+                                    className="analysis-btn"
+                                    disabled={isActionLoading}
+                                >
+                                    {isActionLoading ? <Loader /> : 'Проанализировать снимки'}
+                                </button>
+                            )}
                             <button
                                 onClick={async (e) => {
                                     e.stopPropagation();
                                     setIsActionLoading(true);
                                     await handleDeleteImages();
+                                    setImagesVisible(false);
                                     setIsActionLoading(false);
                                 }}
-                                className="analysis-btn"
+                                className="analysis-btn delete-btn"
                                 disabled={isActionLoading}
                             >
                                 {isActionLoading ? <Loader /> : 'Удалить снимки'}
