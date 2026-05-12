@@ -14,7 +14,7 @@ export const saveImages = (polygonId) =>
     }).then(r => r.data);
 
 export const deleteImages = (polygonId) =>
-    client.delete(`/images?polygon_id=${polygonId}`).then(r => r.data);
+    client.delete(`/images?area_id=${polygonId}`).then(r => r.data);
 
 export const fetchImageBlob = (path) =>
     client.get(path, { responseType: 'blob' }).then(r => URL.createObjectURL(r.data));

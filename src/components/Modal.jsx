@@ -38,7 +38,7 @@ const Modal = ({
                             {onConfirmTxt}
                         </button>
                     )}
-                    <button onClick={onClose} className="modal-btn cancel-btn">
+                    <button onClick={onClose} className="modal-btn modal-cancel-btn">
                         {onCloseTxt}
                     </button>
                 </div>

@@ -47,6 +47,7 @@
 }
 
 .modal-btn {
+    width: 150px;
     padding: 8px 16px;
     border: none;
     border-radius: 4px;
@@ -63,11 +64,11 @@
     background-color: #cc0000;
 }
 
-.cancel-btn {
+.modal-cancel-btn {
     background-color: #ccc;
     color: black;
 }
 
-.cancel-btn:hover {
+.modal-cancel-btn:hover {
     background-color: #999;
 }
