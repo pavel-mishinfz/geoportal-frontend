@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { getImages, previewImages as previewImagesApi, saveImages as saveImagesApi, fetchImageBlob } from '../api/images';
+import { getImages, previewImages as previewImagesApi, saveImages as saveImagesApi, deleteImages as deleteImagesApi, fetchImageBlob } from '../api/images';
 
 const useImages = () => {
     const [imagesCache, setImagesCache] = useState({});
@@ -55,6 +55,14 @@ const useImages = () => {
         }
     };
 
+    const deleteImages = async (polygonId) => {
+        await deleteImagesApi(polygonId);
+        setImagesCache(prev => ({ ...prev, [polygonId]: [] }));
+        setPreview(null);
+    };
+
+    const clearPreview = () => setPreview(null);
+
     const invalidate = (polygonId) => {
         setImagesCache(prev => { const n = { ...prev }; delete n[polygonId]; return n; });
         setPreview(null);
@@ -66,6 +74,8 @@ const useImages = () => {
         fetchImages,
         loadPreview,
         savePreview,
+        deleteImages,
+        clearPreview,
         invalidate,
     };
 };

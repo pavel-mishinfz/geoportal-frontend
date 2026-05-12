@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { getAnalysis, runAnalysis as runAnalysisApi } from '../api/analysis';
-import { getImages } from '../api/images';
+import { getAnalysis, runAnalysis as runAnalysisApi, deleteAnalysis as deleteAnalysisApi } from '../api/analysis';
 
 const useAnalysis = () => {
     const [resultsCache, setResultsCache] = useState({});
@@ -32,6 +31,11 @@ const useAnalysis = () => {
         setDetections(resultsCache[polygonId] || []);
     };
 
+    const deleteResults = async (polygonId) => {
+        await deleteAnalysisApi(polygonId);
+        setResultsCache(prev => ({ ...prev, [polygonId]: [] }));
+    };
+
     const clearDetections = () => setDetections([]);
 
     const invalidate = (polygonId) => {
@@ -43,6 +47,7 @@ const useAnalysis = () => {
         detections,
         fetchResults,
         runAnalysis,
+        deleteResults,
         showResults,
         clearDetections,
         invalidate,

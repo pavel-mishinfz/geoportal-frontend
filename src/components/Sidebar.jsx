@@ -27,6 +27,9 @@ const Sidebar = ({
     handleSavePreviewImages,
     handleShowSavedImages,
     handleShowAnalysisResult,
+    handleDeleteResults,
+    handleDeleteImages,
+    handleCancelPreview,
     handleLogout,
     polygonCoordinates,
 }) => {
@@ -90,6 +93,9 @@ const Sidebar = ({
                         handleSavePreviewImages={handleSavePreviewImages}
                         handleShowSavedImages={handleShowSavedImages}
                         handleShowAnalysisResult={handleShowAnalysisResult}
+                        handleDeleteResults={handleDeleteResults}
+                        handleDeleteImages={handleDeleteImages}
+                        handleCancelPreview={handleCancelPreview}
                     />
                 ))}
             </div>

@@ -70,6 +70,38 @@ const Main = () => {
         setImageOverlays(overlays);
     };
 
+    const handleShowAnalysisResult = () => {
+        const polygonId = polygons.selectedPolygonId;
+        analysis.showResults(polygonId);
+        setImageOverlays(images.imagesCache[polygonId] || []);
+    };
+
+    const handleDeleteResults = async () => {
+        const polygonId = polygons.selectedPolygonId;
+        try {
+            await images.deleteImages(polygonId);
+            analysis.clearDetections();
+            setImageOverlays([]);
+        } catch (error) {
+            console.error('Ошибка при удалении результатов:', error);
+        }
+    };
+
+    const handleDeleteImages = async () => {
+        const polygonId = polygons.selectedPolygonId;
+        try {
+            await images.deleteImages(polygonId);
+            setImageOverlays([]);
+        } catch (error) {
+            console.error('Ошибка при удалении снимков:', error);
+        }
+    };
+
+    const handleCancelPreview = () => {
+        images.clearPreview();
+        setImageOverlays([]);
+    };
+
     const closeSidebar = () => {
         setIsSidebarOpen(false);
         polygons.clearSelection();
@@ -116,7 +148,10 @@ const Main = () => {
                 handlePreview={handlePreview}
                 handleSavePreviewImages={handleSavePreviewImages}
                 handleShowSavedImages={handleShowSavedImages}
-                handleShowAnalysisResult={() => analysis.showResults(polygons.selectedPolygonId)}
+                handleShowAnalysisResult={handleShowAnalysisResult}
+                handleDeleteResults={handleDeleteResults}
+                handleDeleteImages={handleDeleteImages}
+                handleCancelPreview={handleCancelPreview}
                 handleLogout={handleLogout}
                 polygonCoordinates={polygons.polygonCoordinates}
             />

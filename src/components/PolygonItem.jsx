@@ -19,33 +19,35 @@ const PolygonItem = ({
     handlePreview,
     handleSavePreviewImages,
     handleShowSavedImages,
-    handleShowAnalysisResult
+    handleShowAnalysisResult,
+    handleDeleteResults,
+    handleDeleteImages,
+    handleCancelPreview,
 }) => {
-    // Получаем текущую дату
     const today = new Date();
-
-    // Вычисляем дату год назад
     const oneYearAgo = new Date();
     oneYearAgo.setFullYear(today.getFullYear() - 1);
 
-    // Форматируем даты в строку в формате YYYY-MM-DD
-    const formatDate = (date) => {
-        return date.toISOString().split('T')[0];
-    };
+    const formatDate = (date) => date.toISOString().split('T')[0];
 
     const [startDate, setStartDate] = useState(formatDate(oneYearAgo));
     const [endDate, setEndDate] = useState(formatDate(today));
     const [isLoading, setIsLoading] = useState(true);
-    const [isLoadingPreview, setIsLoadingPreview] = useState(false);
+    const [isActionLoading, setIsActionLoading] = useState(false);
 
     useEffect(() => {
-        if (polygonImagesCache[polygon.id]) {
+        if (polygonImagesCache[polygon.id] !== undefined) {
             setIsLoading(false);
         } else {
             setIsLoading(true);
         }
     }, [polygonImagesCache, polygon.id]);
 
+    const hasDetectionResults = detectionResultsCache[polygon.id]?.length > 0;
+    const hasSavedImages = polygonImagesCache[polygon.id]?.length > 0;
+    const datesDisabled = hasDetectionResults || hasSavedImages;
+    const showEditButton = !hasDetectionResults && !hasSavedImages;
+    console.log(detectionResultsCache[polygon.id]?.length)
     return (
         <>
             <div
@@ -65,22 +67,27 @@ const PolygonItem = ({
                     ) : (
                         <span className="polygon-name">{polygon.name}</span>
                     )}
-                    <span>{new Date(polygon.created_at).toLocaleDateString()} {new Date(polygon.created_at).toLocaleTimeString()}</span>
+                    <span>
+                        {new Date(polygon.created_at).toLocaleDateString()}{' '}
+                        {new Date(polygon.created_at).toLocaleTimeString()}
+                    </span>
                 </div>
 
                 {isSelected && (
                     <div className="polygon-controls">
                         {!isEditing ? (
                             <>
-                                <button
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleEditPolygon(polygon.id);
-                                    }}
-                                    className="control-btn"
-                                >
-                                    <img src="/assets/pencil.svg" alt="Edit" />
-                                </button>
+                                {showEditButton && (
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleEditPolygon(polygon.id);
+                                        }}
+                                        className="control-btn"
+                                    >
+                                        <img src="/assets/pencil.svg" alt="Edit" />
+                                    </button>
+                                )}
                                 <button
                                     onClick={(e) => {
                                         e.stopPropagation();
@@ -116,11 +123,10 @@ const PolygonItem = ({
                     </div>
                 )}
             </div>
+
             {isSelected && (
-
-                <div className='polygon-footer'>
-                    <div className='polygon-footer__date'>
-
+                <div className="polygon-footer">
+                    <div className="polygon-footer__date">
                         <div className="date-field">
                             <label htmlFor="start-date">Дата начала</label>
                             <input
@@ -129,9 +135,9 @@ const PolygonItem = ({
                                 value={startDate}
                                 onChange={(e) => setStartDate(e.target.value)}
                                 className="styled-date-input"
+                                disabled={datesDisabled}
                             />
                         </div>
-
                         <div className="date-field">
                             <label htmlFor="end-date">Дата окончания</label>
                             <input
@@ -140,89 +146,107 @@ const PolygonItem = ({
                                 value={endDate}
                                 onChange={(e) => setEndDate(e.target.value)}
                                 className="styled-date-input"
+                                disabled={datesDisabled}
                             />
                         </div>
-
                     </div>
+
                     {isLoading ? (
                         <Loader />
-                    ) : polygonImagesCache[polygon.id]?.length > 0 ? (
-                        <>
-                            <div className='polygon-footer__preview'>
-                                <button
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleShowSavedImages();
-                                    }}
-                                    className='preview-btn'
-                                >
-                                    Показать снимки
-                                </button>
-                            </div>
-                            {detectionResultsCache[polygon.id]?.length > 0 ? (
-                                <div className='polygon-analysis'>
-                                    <button
-                                        onClick={async (e) => {
-                                            e.stopPropagation();
-                                            await handleShowAnalysisResult(polygon.id);
-                                        }}
-                                        className='analysis-btn'
-                                    >
-                                        Посмотреть результат
-                                    </button>
-                                </div>
-                            ) : (
-                                <div className='polygon-analysis'>
-                                    <button
-                                        onClick={async (e) => {
-                                            e.stopPropagation();
-                                            setIsLoadingPreview(true);
-                                            await handleAnalysis();
-                                            setIsLoadingPreview(false);
-                                        }}
-                                        className='analysis-btn'
-                                    >
-                                        {isLoadingPreview ? (
-                                            <Loader />
-                                        ) : (
-                                            'Проанализировать'
-                                        )}
-                                    </button>
-                                </div>
-                            )}
-                        </>
-                    ) : (
-                        <div className='polygon-footer__preview'>
+                    ) : hasDetectionResults ? (
+                        <div className="polygon-footer__actions">
+                            <button
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleShowAnalysisResult();
+                                }}
+                                className="preview-btn"
+                                disabled={isActionLoading}
+                            >
+                                Показать результаты
+                            </button>
                             <button
                                 onClick={async (e) => {
                                     e.stopPropagation();
-                                    setIsLoadingPreview(true);
-                                    await handlePreview(startDate, endDate);
-                                    setIsLoadingPreview(false);
+                                    setIsActionLoading(true);
+                                    await handleDeleteResults();
+                                    detectionResultsCache[polygon.id] = []
+                                    setIsActionLoading(false);
                                 }}
-                                className='preview-btn'
+                                className="analysis-btn"
+                                disabled={isActionLoading}
                             >
-                                {isLoadingPreview ? (
-                                    <Loader />
-                                ) : (
-                                    'Предпросмотр снимков'
-                                )}
+                                {isActionLoading ? <Loader /> : 'Удалить результаты'}
                             </button>
-                            {preview && (
-                                <button
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleSavePreviewImages();
-                                    }}
-                                    className='preview-btn'
-                                    style={{ marginTop: '8px' }}
-                                >
-                                    Сохранить снимки
-                                </button>
-                            )}
+                        </div>
+                    ) : hasSavedImages ? (
+                        <div className="polygon-footer__actions">
+                            <button
+                                onClick={async (e) => {
+                                    e.stopPropagation();
+                                    setIsActionLoading(true);
+                                    await handleAnalysis();
+                                    setIsActionLoading(false);
+                                }}
+                                className="preview-btn"
+                                disabled={isActionLoading}
+                            >
+                                {isActionLoading ? <Loader /> : 'Проанализировать снимки'}
+                            </button>
+                            <button
+                                onClick={async (e) => {
+                                    e.stopPropagation();
+                                    setIsActionLoading(true);
+                                    await handleDeleteImages();
+                                    setIsActionLoading(false);
+                                }}
+                                className="analysis-btn"
+                                disabled={isActionLoading}
+                            >
+                                {isActionLoading ? <Loader /> : 'Удалить снимки'}
+                            </button>
+                        </div>
+                    ) : preview ? (
+                        <div className="polygon-footer__actions">
+                            <button
+                                onClick={async (e) => {
+                                    e.stopPropagation();
+                                    setIsActionLoading(true);
+                                    await handleSavePreviewImages();
+                                    setIsActionLoading(false);
+                                }}
+                                className="preview-btn"
+                                disabled={isActionLoading}
+                            >
+                                {isActionLoading ? <Loader /> : 'Сохранить снимки'}
+                            </button>
+                            <button
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleCancelPreview();
+                                }}
+                                className="cancel-btn"
+                                disabled={isActionLoading}
+                            >
+                                Отмена
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="polygon-footer__actions">
+                            <button
+                                onClick={async (e) => {
+                                    e.stopPropagation();
+                                    setIsActionLoading(true);
+                                    await handlePreview(startDate, endDate);
+                                    setIsActionLoading(false);
+                                }}
+                                className="preview-btn"
+                                disabled={isActionLoading}
+                            >
+                                {isActionLoading ? <Loader /> : 'Предпросмотр снимков'}
+                            </button>
                         </div>
                     )}
-
                 </div>
             )}
         </>
