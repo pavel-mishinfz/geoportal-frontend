@@ -245,7 +245,8 @@
 
 .preview-btn,
 .analysis-btn,
-.cancel-btn {
+.cancel-btn,
+.delete-btn {
     width: 200px;
     padding: 10px;
     border: none;
@@ -264,7 +265,7 @@
 }
 
 .analysis-btn {
-    border-color: #5586f0;
+    background-color: #5586f0;
 }
 
 .analysis-btn:hover:not(:disabled) {
@@ -289,7 +290,8 @@
 
 .preview-btn:disabled,
 .analysis-btn:disabled,
-.cancel-btn:disabled {
+.cancel-btn:disabled,
+.delete-btn:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }

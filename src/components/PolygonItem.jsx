@@ -207,7 +207,7 @@ const PolygonItem = ({
                                     setResultsVisible(false);
                                     setIsActionLoading(false);
                                 }}
-                                className="analysis-btn"
+                                className="delete-btn"
                                 disabled={isActionLoading}
                             >
                                 {isActionLoading ? <Loader /> : 'Удалить результаты'}
@@ -246,10 +246,10 @@ const PolygonItem = ({
                                     setImagesVisible(false);
                                     setIsActionLoading(false);
                                 }}
-                                className="analysis-btn delete-btn"
+                                className="delete-btn"
                                 disabled={isActionLoading}
                             >
-                                {isActionLoading ? <Loader /> : 'Удалить снимки'}
+                                {'Удалить снимки'}
                             </button>
                         </div>
                     ) : preview ? (

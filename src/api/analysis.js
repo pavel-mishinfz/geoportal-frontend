@@ -9,4 +9,4 @@ export const runAnalysis = (data) =>
     client.post('/analysis', data).then(r => r.data);
 
 export const deleteAnalysis = (polygonId) =>
-    client.delete(`/analysis?polygon_id=${polygonId}`).then(r => r.data);
+    client.delete(`/analysis?area_id=${polygonId}`).then(r => r.data);
