@@ -19,7 +19,10 @@ const useAnalysis = () => {
 
     const runAnalysis = async (polygonId) => {
         try {
-            const result = await runAnalysisApi({ area_id: polygonId });
+            const result = await runAnalysisApi({
+                area_id: polygonId,
+                model_name: process.env.REACT_APP_MODEL_NAME,
+            });
             setResultsCache(prev => ({ ...prev, [polygonId]: result }));
             setAnalysisRunIds(prev => ({ ...prev, [polygonId]: true }));
         } catch (error) {

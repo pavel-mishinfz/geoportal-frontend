@@ -2,7 +2,8 @@ import React, { useRef } from 'react';
 import { MapContainer, TileLayer, Polygon, Marker, ImageOverlay, LayersControl, useMapEvents } from 'react-leaflet';
 import { divIcon } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import DetectionLayer from './DetectionLayer';
+import SegmentationLayer from './SegmentationLayer';
+import SegmentationLegend from './SegmentationLegend';
 
 const vertexIcon = divIcon({
     className: '',
@@ -126,12 +127,13 @@ const MapComponent = ({
                     </>
                 )}
 
-                <DetectionLayer detections={detections} />
+                <SegmentationLayer detections={detections} />
             </MapContainer>
 
             <button className="sidebar-toggle-btn" onClick={() => setIsSidebarOpen(true)}>
                 Мои полигоны
             </button>
+            <SegmentationLegend detections={detections} />
         </div>
     );
 };

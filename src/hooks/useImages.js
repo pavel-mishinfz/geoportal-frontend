@@ -34,6 +34,8 @@ const useImages = () => {
                 area_id: polygonId,
                 date_start: startDate,
                 date_end: endDate,
+                width: 512,
+                height: 512,
             });
             const overlay = await Promise.all(data.map(toOverlay));
             setPreview(overlay);

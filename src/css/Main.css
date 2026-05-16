@@ -340,3 +340,42 @@
 .leaflet-control-attribution {
     display: none;
 }
+
+.segmentation-legend {
+    position: absolute;
+    bottom: 30px;
+    right: 10px;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.3);
+    pointer-events: none;
+}
+
+.segmentation-legend__title {
+    font-weight: bold;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.segmentation-legend__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.segmentation-legend__item:last-child {
+    margin-bottom: 0;
+}
+
+.segmentation-legend__color {
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    border: 1px solid #999;
+    flex-shrink: 0;
+}
